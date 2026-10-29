@@ -30,18 +30,16 @@ struct Weather {
     // wind: a slow gust swell plus quicker flutter; a body band and a faint whistle
     opxy::i32 gust, gust_target, flutter, flutter_target;
     opxy::u32 gust_blocks, flutter_blocks;
-    opxy::i32 body_low, body_band, whistle_low, whistle_band;
+    opxy::i32 body_low, body_band, whistle_low, whistle_band, wind_last;
     // rain
     opxy::i32 rain_low, rain_lp, drop;
     opxy::u32 drop_wait;
     opxy::i32 drop_decay;
     // surf
     opxy::u32 wave_phase, wave_step;
-    opxy::i32 surf_lp, surf_low, fizz;
+    opxy::i32 surf_lp, surf_low, fizz, surf_last;
     // fire
-    opxy::i32 fire_low, fire_lp, crack;   // fire_low: flicker level Q15; fire_lp: crackle high-pass
-    opxy::i32 fire_b1, fire_b2, flicker_target, crack_decay;
-    opxy::u32 flicker_wait;
+    opxy::i32 fire_lp, crack, crack_decay;  // fire_lp: the crackle's high-pass
     // gentle high-pass on all the elements together (state in Q8)
     opxy::i32 bed_low;
     opxy::u32 crack_wait, crack_cluster;

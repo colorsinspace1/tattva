@@ -155,7 +155,7 @@
     "voiceBytes": 380,
     "voiceAlignment": 4,
     "voiceCapacity": 6,
-    "sharedBytes": 284,
+    "sharedBytes": 272,
     "outputPeakQ31": 2040109440,
     "display": {
       "stateBytes": 588,

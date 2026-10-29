@@ -60,6 +60,8 @@ Firmware is always built from your own OP–XY's OS; no OS is distributed here.
 
 ## Changes
 
+- **v1.0.2:** lighter on the CPU for the same sound: the elements use the one-instruction multiply, the darker
+  layers run at half rate, and quiet chime partials stop sooner.
 - **v1.0.1:** new screen; weather no longer cuts out when playing fast; new
   gust (pitch follows the gust, faint whistle) and fire (crackles and pops, no
   hiss); a gentle high-pass takes the boom out of the elements.

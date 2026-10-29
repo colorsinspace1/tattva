@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "id": "tattva",
+  "name": "Tattva",
+  "parameters": [
+    {
+      "id": "wind",
+      "label": "Gust",
+      "default": 0.25,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "display": "percent"
+    },
+    {
+      "id": "rain",
+      "label": "Rain",
+      "default": 0.7,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "display": "percent"
+    },
+    {
+      "id": "surf",
+      "label": "Surf",
+      "default": 0.0,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "display": "percent"
+    },
+    {
+      "id": "fire",
+      "label": "Fire",
+      "default": 0.0,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "display": "percent"
+    },
+    {
+      "id": "type",
+      "label": "Type",
+      "control": 0,
+      "default": 0,
+      "mapping": {
+        "kind": "enum",
+        "labels": [
+          "chime",
+          "bell",
+          "glass"
+        ]
+      },
+      "display": "enum"
+    },
+    {
+      "id": "catch",
+      "label": "Catch",
+      "control": 1,
+      "default": 0.65,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "display": "percent"
+    },
+    {
+      "id": "ring",
+      "label": "Ring",
+      "control": 2,
+      "default": 0.55,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "display": "percent"
+    },
+    {
+      "id": "chimes",
+      "label": "Chimes",
+      "control": 3,
+      "default": 0.75,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "display": "percent"
+    }
+  ],
+  "presets": {
+    "Rain Chimes": {
+      "wind": 0.25,
+      "rain": 0.7,
+      "surf": 0,
+      "fire": 0,
+      "type": 0.166667,
+      "catch": 0.65,
+      "ring": 0.55,
+      "chimes": 0.75
+    },
+    "Gale": {
+      "wind": 0.9,
+      "rain": 0,
+      "surf": 0,
+      "fire": 0,
+      "type": 0.166667,
+      "catch": 0.75,
+      "ring": 0.55,
+      "chimes": 0.75
+    },
+    "Shore Bells": {
+      "wind": 0.1,
+      "rain": 0,
+      "surf": 0.9,
+      "fire": 0,
+      "type": 0.5,
+      "catch": 0.7,
+      "ring": 0.7,
+      "chimes": 0.75
+    },
+    "Hearth Glass": {
+      "wind": 0,
+      "rain": 0.2,
+      "surf": 0,
+      "fire": 0.9,
+      "type": 0.833333,
+      "catch": 0.8,
+      "ring": 0.45,
+      "chimes": 0.75
+    },
+    "Monsoon": {
+      "wind": 0.6,
+      "rain": 0.9,
+      "surf": 0.3,
+      "fire": 0,
+      "type": 0.166667,
+      "catch": 0.7,
+      "ring": 0.6,
+      "chimes": 0.75
+    }
+  },
+  "resources": {
+    "voiceBytes": 464,
+    "voiceAlignment": 4,
+    "voiceCapacity": 6,
+    "sharedBytes": 152,
+    "outputPeakQ31": 2040109440,
+    "display": {
+      "stateBytes": 676,
+      "stateAlignment": 4,
+      "paths": 0,
+      "points": 0,
+      "nodes": 95,
+      "texts": 16,
+      "palette": 16
+    }
+  },
+  "press": "page"
+}

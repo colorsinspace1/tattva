@@ -1,0 +1,133 @@
+<g id="tattva_panel">
+<!-- SDK two-page header: keep this block before machine artwork below y=38. -->
+<path d="M0,0 L480,0 L480,38 L0,38 Z" fill="#000000"/>
+<path id="tattva_node_0" transform="matrix(1 0 0 1 0 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#000000" stroke="#000000" stroke-width="0.5"/>
+<path id="tattva_node_1" transform="matrix(1 0 0 1 60 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#323232" stroke="#323232" stroke-width="0.5"/>
+<path id="tattva_node_2" transform="matrix(1 0 0 1 120 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#4B4B4B" stroke="#4B4B4B" stroke-width="0.5"/>
+<path id="tattva_node_3" transform="matrix(1 0 0 1 180 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#646464" stroke="#646464" stroke-width="0.5"/>
+<path id="tattva_node_4" transform="matrix(1 0 0 1 240 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#7D7D7D" stroke="#7D7D7D" stroke-width="0.5"/>
+<path id="tattva_node_5" transform="matrix(1 0 0 1 300 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#969696" stroke="#969696" stroke-width="0.5"/>
+<path id="tattva_node_6" transform="matrix(1 0 0 1 360 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#AFAFAF" stroke="#AFAFAF" stroke-width="0.5"/>
+<path id="tattva_node_7" transform="matrix(1 0 0 1 420 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#CDCDCD" stroke="#CDCDCD" stroke-width="0.5"/>
+<text id="tattva_text_0" transform="matrix(1 0 0 1 5 10)" fill="#CBCBCB" font-family="UniversNextPro-Light" font-size="10px">-</text>
+<text id="tattva_text_1" transform="matrix(1 0 0 1 125 10)" fill="#CBCBCB" font-family="UniversNextPro-Light" font-size="10px">-</text>
+<text id="tattva_text_2" transform="matrix(1 0 0 1 245 10)" fill="#000000" font-family="UniversNextPro-Light" font-size="10px">-</text>
+<text id="tattva_text_3" transform="matrix(1 0 0 1 365 10)" fill="#000000" font-family="UniversNextPro-Light" font-size="10px">-</text>
+<text id="tattva_text_4" transform="matrix(1 0 0 1 65 17.4)" fill="#CBCBCB" font-family="UniversNextPro-Light" font-size="20px">-</text>
+<text id="tattva_text_5" transform="matrix(1 0 0 1 185 17.4)" fill="#CBCBCB" font-family="UniversNextPro-Light" font-size="20px">-</text>
+<text id="tattva_text_6" transform="matrix(1 0 0 1 305 17.4)" fill="#000000" font-family="UniversNextPro-Light" font-size="20px">-</text>
+<text id="tattva_text_7" transform="matrix(1 0 0 1 425 17.4)" fill="#000000" font-family="UniversNextPro-Light" font-size="20px">-</text>
+<text id="tattva_text_8" transform="matrix(1 0 0 1 5 33)" fill="#5A5A5A" font-family="UniversNextPro-Light" font-size="10px">-</text>
+<text id="tattva_text_9" transform="matrix(1 0 0 1 125 33)" fill="#5A5A5A" font-family="UniversNextPro-Light" font-size="10px">-</text>
+<text id="tattva_text_10" transform="matrix(1 0 0 1 245 33)" fill="#5A5A5A" font-family="UniversNextPro-Light" font-size="10px">-</text>
+<text id="tattva_text_11" transform="matrix(1 0 0 1 365 33)" fill="#5A5A5A" font-family="UniversNextPro-Light" font-size="10px">-</text>
+<text id="tattva_text_12" transform="matrix(1 0 0 1 65 33)" fill="#707070" font-family="UniversNextPro-Light" font-size="13px">-</text>
+<text id="tattva_text_13" transform="matrix(1 0 0 1 185 33)" fill="#707070" font-family="UniversNextPro-Light" font-size="13px">-</text>
+<text id="tattva_text_14" transform="matrix(1 0 0 1 305 33)" fill="#707070" font-family="UniversNextPro-Light" font-size="13px">-</text>
+<text id="tattva_text_15" transform="matrix(1 0 0 1 425 33)" fill="#707070" font-family="UniversNextPro-Light" font-size="13px">-</text>
+
+  <path d="M0 208 L480 208 L480 209 L0 209 Z" fill="#333333" stroke="#333333" stroke-width="0.5"/>
+  <path id="tattva_node_8" d="M140 51 L340 51 L340 53 L140 53 Z" fill="#999999" stroke="#999999" stroke-width="0.5"/>
+  <path id="tattva_node_9" transform="matrix(1 0 0 1 165 52)" d="M-0.3 0 L0.3 0 L0.3 22 L2.5 22 L2.5 122 L-2.5 122 L-2.5 22 L-0.3 22 Z" fill="#777777" stroke="#777777" stroke-width="0.5"/>
+  <path id="tattva_node_10" transform="matrix(1 0 0 1 202 52)" d="M-0.3 0 L0.3 0 L0.3 22 L2.5 22 L2.5 122 L-2.5 122 L-2.5 22 L-0.3 22 Z" fill="#777777" stroke="#777777" stroke-width="0.5"/>
+  <path id="tattva_node_11" transform="matrix(1 0 0 1 239 52)" d="M-0.3 0 L0.3 0 L0.3 22 L2.5 22 L2.5 122 L-2.5 122 L-2.5 22 L-0.3 22 Z" fill="#777777" stroke="#777777" stroke-width="0.5"/>
+  <path id="tattva_node_12" transform="matrix(1 0 0 1 276 52)" d="M-0.3 0 L0.3 0 L0.3 22 L2.5 22 L2.5 122 L-2.5 122 L-2.5 22 L-0.3 22 Z" fill="#777777" stroke="#777777" stroke-width="0.5"/>
+  <path id="tattva_node_13" transform="matrix(1 0 0 1 313 52)" d="M-0.3 0 L0.3 0 L0.3 22 L2.5 22 L2.5 122 L-2.5 122 L-2.5 22 L-0.3 22 Z" fill="#777777" stroke="#777777" stroke-width="0.5"/>
+  <path id="tattva_node_14" transform="matrix(1 0 0 1 350 52)" d="M-0.3 0 L0.3 0 L0.3 22 L2.5 22 L2.5 122 L-2.5 122 L-2.5 22 L-0.3 22 Z" fill="#777777" stroke="#777777" stroke-width="0.5"/>
+  <path id="tattva_node_15" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_16" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_17" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_18" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_19" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_20" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_21" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_22" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_23" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_24" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_25" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_26" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_27" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_28" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_29" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_30" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_31" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_32" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_33" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_34" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_35" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_36" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_37" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_38" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_39" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_40" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_41" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_42" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_43" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_44" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_45" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_46" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_47" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_48" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_49" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_50" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_51" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_52" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_53" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_54" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_55" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_56" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_57" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_58" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_59" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_60" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_61" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_62" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_63" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_64" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_65" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_66" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_67" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_68" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_69" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_70" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_71" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_72" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_73" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_74" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_75" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_76" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_77" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_78" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_79" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_80" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_81" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_82" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_83" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_84" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_85" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_86" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_87" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_88" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_89" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_90" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_91" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_92" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_93" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <path id="tattva_node_94" transform="matrix(1 0 0 1 640 320)" d="M-5 -0.5 L5 -0.5 L5 0.5 L-5 0.5 Z" fill="#444444" stroke="#444444" stroke-width="0.3"/>
+  <circle id="tattva_palette_0" cx="640" cy="0" r="1" fill="#000000" stroke="#000000" stroke-width="1"/>
+  <circle id="tattva_palette_1" cx="640" cy="0" r="1" fill="#111111" stroke="#111111" stroke-width="1"/>
+  <circle id="tattva_palette_2" cx="640" cy="0" r="1" fill="#222222" stroke="#222222" stroke-width="1"/>
+  <circle id="tattva_palette_3" cx="640" cy="0" r="1" fill="#333333" stroke="#333333" stroke-width="1"/>
+  <circle id="tattva_palette_4" cx="640" cy="0" r="1" fill="#444444" stroke="#444444" stroke-width="1"/>
+  <circle id="tattva_palette_5" cx="640" cy="0" r="1" fill="#555555" stroke="#555555" stroke-width="1"/>
+  <circle id="tattva_palette_6" cx="640" cy="0" r="1" fill="#666666" stroke="#666666" stroke-width="1"/>
+  <circle id="tattva_palette_7" cx="640" cy="0" r="1" fill="#777777" stroke="#777777" stroke-width="1"/>
+  <circle id="tattva_palette_8" cx="640" cy="0" r="1" fill="#888888" stroke="#888888" stroke-width="1"/>
+  <circle id="tattva_palette_9" cx="640" cy="0" r="1" fill="#999999" stroke="#999999" stroke-width="1"/>
+  <circle id="tattva_palette_10" cx="640" cy="0" r="1" fill="#aaaaaa" stroke="#aaaaaa" stroke-width="1"/>
+  <circle id="tattva_palette_11" cx="640" cy="0" r="1" fill="#bbbbbb" stroke="#bbbbbb" stroke-width="1"/>
+  <circle id="tattva_palette_12" cx="640" cy="0" r="1" fill="#cccccc" stroke="#cccccc" stroke-width="1"/>
+  <circle id="tattva_palette_13" cx="640" cy="0" r="1" fill="#dddddd" stroke="#dddddd" stroke-width="1"/>
+  <circle id="tattva_palette_14" cx="640" cy="0" r="1" fill="#eeeeee" stroke="#eeeeee" stroke-width="1"/>
+  <circle id="tattva_palette_15" cx="640" cy="0" r="1" fill="#ffffff" stroke="#ffffff" stroke-width="1"/>
+</g>

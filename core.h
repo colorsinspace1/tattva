@@ -22,14 +22,15 @@ struct Chime {
     opxy::u32 spread;  // its fixed slight detune, Q12
 };
 
-struct Voice {
+// The weather is one per track: whichever voice leads (the newest note)
+// plays it from here, so a new key carries it on instead of restarting it.
+struct Weather {
     opxy::u32 random;
-    opxy::u32 pitch;      // this note's phase increment
-    opxy::u32 swell;      // elements level: rises while this voice leads, fades after, Q16
-    // wind
-    opxy::i32 gust, gust_target;
-    opxy::u32 gust_blocks;
-    opxy::i32 wind_lp1, wind_lp2;
+    opxy::u32 swell;      // elements level, Q16: fades in when the track starts playing
+    // wind: a slow gust swell plus quicker flutter; a body band and a faint whistle
+    opxy::i32 gust, gust_target, flutter, flutter_target;
+    opxy::u32 gust_blocks, flutter_blocks;
+    opxy::i32 body_low, body_band, whistle_low, whistle_band;
     // rain
     opxy::i32 rain_low, rain_lp, drop;
     opxy::u32 drop_wait;
@@ -38,8 +39,17 @@ struct Voice {
     opxy::u32 wave_phase, wave_step;
     opxy::i32 surf_lp, surf_low, fizz;
     // fire
-    opxy::i32 fire_low, fire_lp, crack;
+    opxy::i32 fire_low, fire_lp, crack;   // fire_low: flicker level Q15; fire_lp: crackle high-pass
+    opxy::i32 fire_b1, fire_b2, flicker_target, crack_decay;
+    opxy::u32 flicker_wait;
+    // gentle high-pass on all the elements together (state in Q8)
+    opxy::i32 bed_low;
     opxy::u32 crack_wait, crack_cluster;
+};
+
+struct Voice {
+    opxy::u32 random;
+    opxy::u32 pitch;      // this note's phase increment
     // chimes
     Chime chimes[chime_slots];
     opxy::u32 next_slot;
@@ -66,5 +76,6 @@ struct Shared {
     opxy::u32 serial;
     StrikeRequest queue[queue_slots];
     opxy::u32 queued;
+    Weather weather;
 };
 }

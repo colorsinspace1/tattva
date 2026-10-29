@@ -18,17 +18,18 @@ using opxy::q31::multiply;
 
 const u32 rate = 44100;
 
-inline u32 next_random(Voice& v) {
-    u32 x = v.random;
+template <class T> inline u32 next_random(T& v) {
+    u32 x = v.random ? v.random : 0x2545f491u;
     x ^= x << 13;
     x ^= x >> 17;
     x ^= x << 5;
     v.random = x;
     return x;
 }
-inline i32 noise(Voice& v) { return static_cast<i32>(next_random(v)) >> 16; }  // Q15 white noise
+template <class T> inline i32 v_flame(T& w) { return w.fire_low; }
+template <class T> inline i32 noise(T& v) { return static_cast<i32>(next_random(v)) >> 16; }  // Q15 white noise
 inline u32 amount(i32 control) { return control <= 0 ? 0u : static_cast<u32>(control) >> 16; }  // 0..32767
-inline u32 chance(Voice& v) { return next_random(v) >> 17; }  // 0..32767
+template <class T> inline u32 chance(T& v) { return next_random(v) >> 17; }  // 0..32767
 
 // sin of a phase in turns (u32 = one full turn), 0..1/4 turn only, Q16.
 inline u32 quarter(u32 phase) {
@@ -188,14 +189,19 @@ inline void initialize(Voice& v, Shared&, opxy::u32 owner) {
 }
 
 inline void start(Voice& v, Shared& shared, opxy::u32 owner) {
-    v.swell = 0;
     v.started = 1;
-    v.gust = 8192;
-    v.gust_target = 16384;
-    v.gust_blocks = 0;
-    v.wave_phase = 0x80000000u;  // waves start from a trough
-    v.wave_step = 0;
-    for (u32 i = 0; i < held_slots; ++i) if (shared.owners[i] == owner) shared.owners[i] = 0;
+    bool playing = false;
+    for (u32 i = 0; i < held_slots; ++i) {
+        if (shared.owners[i] == owner) shared.owners[i] = 0;
+        if (shared.owners[i]) playing = true;
+    }
+    // A note on a silent track brings the weather in; while playing, it carries on.
+    if (!playing) {
+        Weather& w = shared.weather;
+        w.swell = 0;
+        if (!w.gust) { w.gust = 8192; w.gust_target = 16384; }
+        if (!w.wave_step) w.wave_phase = 0x80000000u;  // waves start from a trough
+    }
     for (u32 i = 0; i < held_slots; ++i)
         if (!shared.owners[i]) { shared.owners[i] = owner; shared.pitches[i] = v.pitch; shared.starts[i] = ++shared.serial; break; }
 }
@@ -221,11 +227,11 @@ inline void render(Voice& v, Shared& shared, opxy::u32 owner, opxy::Output outpu
         strike(v, r.pitch, r.type, r.hardness, parameters[6]);
     }
 
-    // Elements swell in over about 0.8 s while this voice leads, and fade
-    // out over about 1.4 s once a newer note takes over.
-    if (leads) { v.swell += 95u; if (v.swell > 65536u) v.swell = 65536u; }
-    else v.swell = v.swell > 47u ? v.swell - 47u : 0u;
-    const bool weather = v.swell > 0u;
+    // One weather for the track, played by the leading voice: it swells in
+    // over about 0.8 s when the track starts and then carries on from note to note.
+    Weather& w = shared.weather;
+    if (leads) { w.swell += 95u; if (w.swell > 65536u) w.swell = 65536u; }
+    const bool weather = leads && w.swell > 0u;
     const u32 wind = weather ? amount(parameters[0]) : 0u, rain = weather ? amount(parameters[1]) : 0u;
     const u32 surf = weather ? amount(parameters[2]) : 0u, fire = weather ? amount(parameters[3]) : 0u;
     const u32 catch_amount = amount(parameters[5]);
@@ -238,29 +244,38 @@ inline void render(Voice& v, Shared& shared, opxy::u32 owner, opxy::Output outpu
         strike(v, v.pitch, pick_type(v, parameters[4]), 20000, ring);
     }
 
-    const i32 swell = static_cast<i32>(v.swell >> 1);  // Q15
+    const i32 swell = static_cast<i32>(w.swell >> 1);  // Q15
 
-    // WIND: a new gust target every 0.3..1 s; wilder (wider range) as Wind rises.
-    if (!v.gust_blocks) {
-        const i32 width = 8192 + static_cast<i32>(wind * 3 >> 2);
-        v.gust_target = 16384 - (width >> 1) + static_cast<i32>(chance(v) * static_cast<u32>(width) >> 15);
-        v.gust_blocks = 200u + (chance(v) * 500u >> 15);
-    } else {
-        --v.gust_blocks;
+    // WIND: slow gusts that build and fade over a few seconds, with quicker
+    // flutter on top; wilder (wider range) as Gust rises. Only advanced while playing.
+    if (leads) {
+        if (!w.gust_blocks) {
+            const i32 width = 12000 + static_cast<i32>(wind * 5 >> 3);
+            w.gust_target = 16384 - (width >> 1) + static_cast<i32>(chance(w) * static_cast<u32>(width) >> 15);
+            w.gust_blocks = 1000u + (chance(w) * 1800u >> 15);  // 1.5..4 s
+        } else {
+            --w.gust_blocks;
+        }
+        if (!w.flutter_blocks) {
+            w.flutter_target = static_cast<i32>(chance(w)) - 16384;
+            w.flutter_blocks = 60u + (chance(w) * 160u >> 15);  // 90..330 ms
+        } else {
+            --w.flutter_blocks;
+        }
+        w.gust += (w.gust_target - w.gust) >> 9;
+        w.flutter += (w.flutter_target - w.flutter) >> 5;
     }
-    v.gust += (v.gust_target - v.gust) >> 6;
-    const i32 g = v.gust < 0 ? 0 : v.gust > 32767 ? 32767 : v.gust;
+    i32 g = w.gust + (w.flutter * (4000 + static_cast<i32>(wind >> 3)) >> 15);
+    g = g < 0 ? 0 : g > 32767 ? 32767 : g;
     const i32 g2 = g * g >> 15;
-    const i32 wind_cut = 100 + (g2 * 1638 >> 15);           // one-pole coefficient, Q15
-    const i32 wind_gain = static_cast<i32>(wind) * (6553 + g) >> 15;
 
     // SURF: a wave roughly every 5..7 s; the crest is ((1 - cos) / 2)^3.
-    if (!v.wave_step) v.wave_step = 13500u + (chance(v) * 6000u >> 15);  // one wave every 5..7 s
-    const i32 c = (32768 - sine(v.wave_phase + 0x40000000u)) >> 1;  // (1 - cos)/2, Q15
+    if (!w.wave_step) w.wave_step = 13500u + (chance(w) * 6000u >> 15);  // one wave every 5..7 s
+    const i32 c = (32768 - sine(w.wave_phase + 0x40000000u)) >> 1;  // (1 - cos)/2, Q15
     const i32 crest = (c * c >> 15) * c >> 15;
     const i32 surf_cut = 330 + (crest * 4915 >> 15);
     const i32 surf_gain = static_cast<i32>(surf) * (4915 + crest) >> 15;
-    v.fizz += (crest - v.fizz) >> 7;  // the fizzing retreat trails the crest
+    w.fizz += (crest - w.fizz) >> 7;  // the fizzing retreat trails the crest
 
     // How strongly the elements are pushing the chimes this block.
     // Strikes per second: wind gusts, wave crests, plus raindrops and pops below.
@@ -273,81 +288,108 @@ inline void render(Voice& v, Shared& shared, opxy::u32 owner, opxy::Output outpu
     for (unsigned i = 0; i < frames; ++i) bed[i] = 0;
     const bool elements = wind || rain || surf || fire;
     if (elements || v.click)
-        for (unsigned i = 0; i < frames; ++i) noise_block[i] = noise(v);
+        for (unsigned i = 0; i < frames; ++i) noise_block[i] = weather ? noise(w) : noise(v);
 
     // Each element runs over the whole block in its own loop, and only when turned up.
     if (wind) {
-        i32 lp1 = v.wind_lp1, lp2 = v.wind_lp2;
+        // A whoosh whose pitch follows the gust (about 250 to 1800 Hz), and in
+        // strong gusts a faint whistle a little higher. State-variable filters.
+        const i32 body_f = (250 + (g2 * 1550 >> 15)) * 4667 >> 10;      // 2 sin(pi fc / fs), Q15
+        const i32 whistle_f = (750 + (g * 1700 >> 15)) * 4667 >> 10;
+        const i32 body_gain = static_cast<i32>(wind) * (5000 + g) >> 15;
+        const i32 whistle_gain = (static_cast<i32>(wind) * g2 >> 15) * g2 >> 15;
+        i32 bl = w.body_low, bb = w.body_band, sl = w.whistle_low, sb = w.whistle_band;
         for (unsigned i = 0; i < frames; ++i) {
-            lp1 += (noise_block[i] - lp1) * wind_cut >> 15;
-            lp2 += (lp1 - lp2) * wind_cut >> 15;
-            bed[i] += lp2 * wind_gain >> 13;
+            const i32 n = noise_block[i];
+            bl += body_f * bb >> 15;
+            bb += body_f * ((n >> 1) - bl - (42000 * bb >> 15)) >> 15;
+            sl += whistle_f * sb >> 15;
+            sb += whistle_f * ((n >> 4) - sl - (2400 * sb >> 15)) >> 15;
+            bed[i] += ((bb + (bl >> 2)) * body_gain >> 14) + (sb * whistle_gain >> 15);
         }
-        v.wind_lp1 = lp1; v.wind_lp2 = lp2;
+        w.body_low = bl; w.body_band = bb; w.whistle_low = sl; w.whistle_band = sb;
     }
     if (rain) {
         const i32 gain = static_cast<i32>(rain) * 3;
         for (unsigned i = 0; i < frames; ++i) {
             const i32 n = noise_block[i];
-            v.rain_low += (n - v.rain_low) >> 6;
-            v.rain_lp += ((n - v.rain_low) - v.rain_lp) * 9830 >> 15;
-            i32 r = v.rain_lp * 4000 >> 15;  // soft hiss
-            if (!v.drop_wait) {
+            w.rain_low += (n - w.rain_low) >> 6;
+            w.rain_lp += ((n - w.rain_low) - w.rain_lp) * 9830 >> 15;
+            i32 r = w.rain_lp * 4000 >> 15;  // soft hiss
+            if (!w.drop_wait) {
                 // A drop: random size, bigger ones rarer. Up to ~400 a second.
-                const i32 size = static_cast<i32>(chance(v));
-                v.drop = (size * size >> 15) * size >> 15;
-                v.drop_decay = 26000 + static_cast<i32>(chance(v) * 5000u >> 15);
+                const i32 size = static_cast<i32>(chance(w));
+                w.drop = (size * size >> 15) * size >> 15;
+                w.drop_decay = 26000 + static_cast<i32>(chance(w) * 5000u >> 15);
                 const u32 mean = 110u + ((32767u - rain) * 2000u >> 15);
-                v.drop_wait = (chance(v) * mean >> 14) + 1u;
-                if (v.drop > 20000) { ++rain_taps; if (v.drop > tap_strength) tap_strength = v.drop; }
+                w.drop_wait = (chance(w) * mean >> 14) + 1u;
+                if (w.drop > 20000) { ++rain_taps; if (w.drop > tap_strength) tap_strength = w.drop; }
             } else {
-                --v.drop_wait;
+                --w.drop_wait;
             }
-            if (v.drop) {
-                r += (n * v.drop) >> 16;
-                v.drop = v.drop * v.drop_decay >> 15;
+            if (w.drop) {
+                r += (n * w.drop) >> 16;
+                w.drop = w.drop * w.drop_decay >> 15;
             }
             bed[i] += r * gain >> 15;
         }
     }
     if (surf) {
-        i32 lp = v.surf_lp, low = v.surf_low;
-        const i32 fizz_gain = v.fizz * static_cast<i32>(surf) >> 15;
+        i32 lp = w.surf_lp, low = w.surf_low;
+        const i32 fizz_gain = w.fizz * static_cast<i32>(surf) >> 15;
         for (unsigned i = 0; i < frames; ++i) {
             const i32 n = noise_block[i];
             lp += (n - lp) * surf_cut >> 15;
             low += (n - low) >> 3;
             bed[i] += ((lp * surf_gain >> 14) * 3 >> 2) + ((n - low) * fizz_gain >> 17);
         }
-        v.surf_lp = lp; v.surf_low = low;
-        v.wave_phase += v.wave_step * frames;
+        w.surf_lp = lp; w.surf_low = low;
+        w.wave_phase += w.wave_step * frames;
     }
     if (fire) {
-        const i32 gain = static_cast<i32>(fire) * 2;
+        // A campfire: a soft, breathing roar (band-limited, flickering), lots
+        // of tiny sharp crackles in bursts, and now and then a bigger pop.
+        // No steady hiss.
+        const i32 gain = static_cast<i32>(fire) * 3 >> 1;
+        i32 b2 = w.fire_b2, hp = w.fire_lp;
         for (unsigned i = 0; i < frames; ++i) {
             const i32 n = noise_block[i];
-            v.fire_low += (n - v.fire_low) >> 8;
-            v.fire_lp += (n - v.fire_lp) >> 1;
-            i32 f = (v.fire_low * 3) + ((n - v.fire_lp) >> 5);
-            if (!v.crack_wait) {
-                const i32 size = static_cast<i32>(chance(v));
-                v.crack = (size * size >> 15) * (size >> 3) >> 12;  // mostly small, some big
-                if (v.crack > 14000) { ++fire_pops; if (v.crack > tap_strength) tap_strength = v.crack; }
-                if (v.crack_cluster) { --v.crack_cluster; v.crack_wait = 180u + (chance(v) * 700u >> 15); }
+            // The flame's flicker: a new level every 40..250 ms, eased in.
+            if (!w.flicker_wait) {
+                w.flicker_target = 6000 + static_cast<i32>(chance(w) * 26000u >> 15);
+                w.flicker_wait = 1800u + (chance(w) * 9000u >> 15);
+            } else {
+                --w.flicker_wait;
+            }
+            w.fire_low += (w.flicker_target - w.fire_low) >> 10;
+            // No roar or hiss: a campfire is mostly its crackles. Only a faint
+            // low flutter of the flame, well below the gust's whoosh.
+            b2 += (n - b2) * 180 >> 15;  // ~40 Hz flutter
+            i32 f = (b2 * v_flame(w) >> 15) >> 1;
+            if (!w.crack_wait) {
+                const i32 size = static_cast<i32>(chance(w));
+                const bool pop = size > 31000;  // about 1 in 20 is a pop
+                w.crack = pop ? 22000 + (size - 31000) * 6 : 3000 + ((size * size >> 15) * 14000 >> 15);
+                w.crack_decay = pop ? 30500 : 22000 + static_cast<i32>(chance(w) * 5000u >> 15);
+                if (pop) { ++fire_pops; if (w.crack > tap_strength) tap_strength = w.crack; }
+                if (w.crack_cluster) { --w.crack_cluster; w.crack_wait = 120u + (chance(w) * 900u >> 15); }
                 else {
-                    v.crack_cluster = chance(v) < 9830u ? 1u + (chance(v) * 4u >> 15) : 0u;
-                    const u32 mean = 1100u + ((32767u - fire) * 8000u >> 15);
-                    v.crack_wait = (chance(v) * mean >> 14) + 1u;
+                    w.crack_cluster = chance(w) < 16000u ? 2u + (chance(w) * 6u >> 15) : 0u;
+                    const u32 mean = 900u + ((32767u - fire) * 9000u >> 15);
+                    w.crack_wait = (chance(w) * mean >> 14) + 1u;
                 }
             } else {
-                --v.crack_wait;
+                --w.crack_wait;
             }
-            if (v.crack) {
-                f += (n * v.crack) >> 15;
-                v.crack = v.crack * 24000 >> 15;
+            if (w.crack) {
+                const i32 c = n * w.crack >> 15;
+                hp += (c - hp) * 9000 >> 15;
+                f += (c - hp) * 4;  // sharp, bright click
+                w.crack = w.crack * w.crack_decay >> 15;
             }
             bed[i] += f * gain >> 15;
         }
+        w.fire_b2 = b2; w.fire_lp = hp;
     }
 
     // Chimes: each partial rings over the whole block in a tight loop.
@@ -397,6 +439,16 @@ inline void render(Voice& v, Shared& shared, opxy::u32 owner, opxy::Output outpu
         }
     }
 
+    // A gentle one-pole high-pass (about 150 Hz) takes the boom out of the
+    // elements; the chimes are not filtered.
+    if (elements) {
+        i32 low = w.bed_low;
+        for (unsigned i = 0; i < frames; ++i) {
+            low += (((bed[i] << 8) - low) >> 7) * 693 >> 8;  // ~150 Hz
+            bed[i] -= low >> 8;
+        }
+        w.bed_low = low;
+    }
     for (unsigned i = 0; i < frames; ++i) {
         const i32 sum = (bed[i] * swell >> 15) + multiply(ringing[i], chime_level);  // Q15
         i32 out = (sum << 14) + (sum << 13);  // x1.5 of half scale

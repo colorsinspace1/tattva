@@ -1,17 +1,19 @@
 #include "display.h"
 
-// Tattva's screen, in greyscale: chimes hang from a bar and swing with the
-// wind, flashing white when struck and fading as they ring, in front of the
-// weather of each element turned up (rain streaks, wind drift, surf foam and
-// rising sparks). The screen runs apart from the audio, so its strikes follow
-// the same controls and notes rather than the exact audible ones.
+// Tattva's screen: a night shore drawn in hairlines. Wind chimes hang from a
+// branch and swing with the wind, lighting up when struck and fading as they
+// ring. Rain falls past a crescent moon, the sea swells with Surf and a small
+// campfire burns with Fire, sending up embers. Weather shows while notes
+// sound. The screen runs apart from the audio, so its strikes follow the same
+// controls and notes rather than the exact audible ones.
 namespace tattva {
 namespace {
 using namespace opxy::draw;
 using opxy::i32;
 using opxy::u32;
 
-enum Kind : opxy::u8 { none = 0, wind_kind, rain_kind, surf_kind, fire_kind };
+// Palette: 1..7 chime glow (outline to lit), 8..13 greys, 15 the bar.
+const u32 glow_first = 1, glow_steps = 7, grey = 8;
 
 inline u32 roll(DisplayState& s) {
     u32 x = s.random ? s.random : 0x2545f491u;
@@ -25,18 +27,7 @@ inline i32 between(DisplayState& s, i32 low, i32 high) {  // inclusive range
     return low + static_cast<i32>((roll(s) >> 8) % static_cast<u32>(high - low + 1));
 }
 inline i32 level(i32 q31) { return q31 <= 0 ? 0 : static_cast<i32>(static_cast<u32>(q31) >> 21); }  // 0..1023
-
-void spawn(DisplayState& s, Particle& p, Kind kind, bool anywhere) {
-    p.kind = kind;
-    p.life = static_cast<opxy::u8>(between(s, 120, 255));
-    p.x = static_cast<opxy::i16>(between(s, -20, 480) * 8);
-    switch (kind) {
-    case wind_kind: p.y = static_cast<opxy::i16>(between(s, 44, 200) * 8); if (!anywhere) p.x = static_cast<opxy::i16>(-30 * 8); break;
-    case rain_kind: p.y = static_cast<opxy::i16>((anywhere ? between(s, 44, 200) : between(s, 40, 50)) * 8); break;
-    case surf_kind: p.y = static_cast<opxy::i16>(between(s, 194, 206) * 8); break;
-    default:        p.y = static_cast<opxy::i16>((anywhere ? between(s, 120, 206) : between(s, 200, 207)) * 8); break;
-    }
-}
+inline i32 wrap(i32 v, i32 period) { v %= period; return v < 0 ? v + period : v; }
 }
 
 inline void display_reset(DisplayState& s) {
@@ -54,7 +45,14 @@ inline void display_reset(DisplayState& s) {
         s.turbulence_time[i] = 0;
         s.flash[i] = 0;
     }
-    for (u32 i = 0; i < display_particles; ++i) s.particles[i].kind = none;
+    s.sea = 0;
+    for (u32 i = 0; i < display_flames; ++i) s.flame[i] = s.flame_target[i] = 0;
+    s.flame_time = 0;
+    s.ember_wait = 0;
+    for (u32 i = 0; i < display_crests; ++i) s.crest_age[i] = -1, s.crest_x[i] = 0;
+    s.last_crest = 0;
+    for (u32 i = 0; i < display_drops; ++i) s.drops[i].x = s.drops[i].y = -1;
+    for (u32 i = 0; i < display_embers; ++i) s.embers[i].life = 0;
 }
 
 inline void display(DisplayState& s, const Input& input, Frame& frame) {
@@ -78,6 +76,7 @@ inline void display(DisplayState& s, const Input& input, Frame& frame) {
     // Weather is shown while notes sound: in over 0.8 s, out over ~1.5 s.
     const bool held = input.held_notes > 0 && input.held_notes <= 128;
     s.activity = clamp(s.activity + (held ? dt * 1280 >> 10 : -(dt * 680 >> 10)), 0, 1024);
+    const i32 a = s.activity;
 
     // Gusts: a new target every 0.3..1 s, wider as Wind rises.
     s.gust_time -= dt;
@@ -89,7 +88,7 @@ inline void display(DisplayState& s, const Input& input, Frame& frame) {
     s.gust += (s.gust_target - s.gust) * dt >> 9;
     const i32 g = clamp(s.gust, 0, 1023);
     const i32 blow = wind * g >> 10;  // 0..1023: how hard it is blowing now
-    s.wave = (s.wave + static_cast<u32>(dt * 60 >> 10)) % 3600u;  // one wave every 6 s
+    s.wave = (s.wave + static_cast<u32>(dt * (500 + (surf >> 1)) >> 10)) % 3600u;  // a swell every 7 s, every 3.5 s at full Surf
     const i32 crest = (unit - sine(static_cast<i32>(s.wave) + 900)) >> 1;  // 0..1024
 
     // Strikes: a new note always rings; the elements ring more with CATCH.
@@ -97,11 +96,10 @@ inline void display(DisplayState& s, const Input& input, Frame& frame) {
         s.note_serial = input.note_serial;
         s.flash[(roll(s) >> 8) % display_chimes] = 1024;
     }
-    if (s.activity > 0) {
-        // Chance this frame, per 1024: wind gusts, wave crests, rain and fire.
+    if (a > 0) {
         const i32 drive = (blow * blow >> 10) * 9 + (surf * (crest * crest >> 10) >> 10) * 10 + rain + fire * 2;
         const i32 chance = (drive * catch_ >> 10) * dt >> 10 >> 2;
-        if (static_cast<i32>((roll(s) >> 8) & 1023u) < chance * s.activity >> 10)
+        if (static_cast<i32>((roll(s) >> 8) & 1023u) < chance * a >> 10)
             s.flash[(roll(s) >> 8) % display_chimes] = 1024;
     }
 
@@ -116,89 +114,152 @@ inline void display(DisplayState& s, const Input& input, Frame& frame) {
     }
 
     // Pendulum physics in fixed 1/256 s steps, so the motion is smooth at any
-    // frame rate. Longer (lower) tubes swing more slowly. The wind leans them
-    // downwind and its turbulence keeps them moving out of step; a calm still
-    // leaves a gentle drift.
-    s.step_time += dt * 256;  // Q10 seconds -> 1/256 s steps, in Q10
+    // frame rate. Longer (lower) tubes swing more slowly.
+    s.step_time += dt * 256;
     u32 steps = static_cast<u32>(s.step_time >> 10);
     s.step_time -= static_cast<i32>(steps) << 10;
-    if (steps > 40u) steps = 40u;  // after a long pause, do not race to catch up
+    if (steps > 40u) steps = 40u;
     static const i32 stiffness[display_chimes] = {11, 14, 17, 21, 25, 30};  // omega^2 per s^2
-    const i32 breeze = 60 + blow;  // 0..1023 wind strength felt, with a faint drift when calm
+    const i32 breeze = 60 + blow;
     for (u32 n = 0; n < steps; ++n) {
         for (u32 k = 0; k < display_chimes; ++k) {
-            // Push: a downwind lean of 0.4 plus turbulence of up to +-0.8 of the
-            // wind, scaled so full Gust swings a tube by up to about 30 degrees.
-            const i32 shove = 410 + (s.turbulence[k] * 820 >> 10);                  // Q10
-            const i32 force = (breeze * shove >> 10) * 1250;                       // 1/256 tenth-degree per s^2
+            const i32 shove = 410 + (s.turbulence[k] * 820 >> 10);
+            const i32 force = (breeze * shove >> 10) * 900;
             const i32 accel = force - stiffness[k] * s.angle[k] - (s.speed[k] * 24 >> 4);
             s.speed[k] += accel >> 8;
             s.angle[k] += s.speed[k] >> 8;
         }
     }
 
-    // Crossbar and chimes. Lower notes hang longer, as real tubes do.
-    place(frame, node_bar, 0, 0, unit, 9, fill_and_stroke);
+    // Crossbar and chimes, hanging from the branch.
+    place(frame, node_bar, 0, 0, unit, 15, fill_and_stroke);
     const i32 fade_rate = 900 - (ring * 3 >> 2);  // Q10 per second: RING keeps the glow longer
     for (u32 k = 0; k < display_chimes; ++k) {
-        const i32 x = 165 + static_cast<i32>(k) * 37;
-        const i32 scale = unit - static_cast<i32>(k) * 90;
         s.flash[k] = clamp(s.flash[k] - (fade_rate * dt >> 10), 0, 1024);
-        const u32 shade = 7u + static_cast<u32>(s.flash[k] * 8 >> 10);  // grey 7 .. white 15
-        const i32 tenths = calm ? 0 : clamp(s.angle[k] >> 8, -450, 450);
-        place(frame, node_chime + k, x * unit, 52 * unit, scale, shade, fill_and_stroke);
+        const u32 glow = glow_first + static_cast<u32>(s.flash[k] * (glow_steps - 1) >> 10);
+        const i32 tenths = calm ? 0 : clamp(s.angle[k] >> 8, -300, 300);
+        place(frame, node_chime + k, (160 + static_cast<i32>(k) * 12) * unit, 78 * unit, unit, glow, fill_and_stroke);
         turn(frame, node_chime + k, rotation(tenths < 0 ? tenths + 3600 : tenths));
     }
 
-    // Weather particles, shared out among the elements turned up.
-    const i32 a = s.activity;
-    // Wind has no particles of its own: it shows in how hard the chimes swing.
-    u32 counts[5] = {0, 0, static_cast<u32>(rain * 40 >> 10),
-                     static_cast<u32>(surf * 18 >> 10), static_cast<u32>(fire * 24 >> 10)};
-    u32 at = 0;
-    for (u32 kind = 1; kind <= 4; ++kind) {
-        for (u32 n = 0; n < counts[kind] && at < display_particles; ++n, ++at) {
-            Particle& p = s.particles[at];
-            if (p.kind != kind) spawn(s, p, static_cast<Kind>(kind), true);
-            i32 x = p.x, y = p.y;  // 1/8 px
-            i32 angle = 0, size = unit, shade = 4;
-            switch (kind) {
-            case wind_kind:  // drifting streaks, faster in gusts
-                x += (60 + blow * 260 / 1024) * 8 * dt >> 10;
-                y += (calm ? 0 : between(s, -1, 1));
-                angle = -40; size = unit + (g >> 2); shade = 3 + (g >> 8);
-                if (x > 500 * 8) spawn(s, p, wind_kind, false), x = p.x, y = p.y;
-                break;
-            case rain_kind:  // falling streaks
-                y += (180 + rain / 6) * 8 * dt >> 10;
-                x -= 30 * 8 * dt >> 10;
-                angle = 1050; size = 800 + (rain >> 2); shade = 3 + (rain >> 9);
-                if (y > 206 * 8) spawn(s, p, rain_kind, false), x = p.x, y = p.y;
-                break;
-            case surf_kind:  // foam along the bottom, lifted by each crest
-                x += (40 + crest / 16) * 8 * dt >> 10;
-                y = (204 - (crest * 14 >> 10) + static_cast<i32>(at % 5)) * 8;
-                size = unit + (crest >> 1); shade = 3 + (crest >> 8);
-                if (x > 500 * 8) x = -20 * 8;
-                break;
-            default:  // sparks rising and fading
-                y -= (25 + (fire >> 4)) * 8 * dt >> 10;
-                x += (calm ? 0 : between(s, -2, 2));
-                angle = 900; size = 300 + (fire >> 3);
-                p.life = static_cast<opxy::u8>(p.life > 2 ? p.life - 2 : 0);
-                shade = 2 + (p.life >> 6);
-                if (y < 110 * 8 || !p.life) spawn(s, p, fire_kind, false), x = p.x, y = p.y;
-                break;
-            }
-            p.x = static_cast<opxy::i16>(clamp(x, -60 * 8, 630 * 8));
-            p.y = static_cast<opxy::i16>(clamp(y, -60 * 8, 310 * 8));
-            const u32 tone = static_cast<u32>(clamp(1 + ((shade - 1) * a >> 10), 1, 15));
-            // Weather stays below the header (y = 38) and hides when no notes sound.
-            if (a == 0 || p.y < 42 * 8) { hide(frame, node_particle + at); continue; }
-            place(frame, node_particle + at, (p.x * unit) >> 3, (p.y * unit) >> 3, clamp(size, 128, 2 * unit), tone, fill_and_stroke);
-            if (angle) turn(frame, node_particle + at, rotation(angle));
+    // The sea: hardly there when calm. Turning Surf up lifts and brightens
+    // two wave lines, and big swells roll in as curling crests that break into foam.
+    const i32 sw = surf * a >> 10;
+    if (!calm) s.sea += (40 + sw * 3) * dt >> 4;  // Q10 px
+    const i32 lift = sw * crest >> 10;             // 0..1024
+    place(frame, node_sea, -wrap(s.sea >> 11, 48) * unit, (199 * unit) - (lift * 3), unit,
+          sw < 40 ? grey : grey + 1, fill_and_stroke);
+    if (sw < 40) hide(frame, node_sea + 1);
+    else place(frame, node_sea + 1, -wrap(s.sea >> 10, 64) * unit, (190 * unit) - (lift * 10), unit,
+               grey + 1 + static_cast<u32>(sw * 3 >> 10), fill_and_stroke);
+    // A crest starts at the top of each swell, and more often in heavy surf.
+    if (sw >= 160 && !calm && crest > 900 && s.last_crest <= 900) {
+        for (u32 k = 0; k < display_crests; ++k) {
+            if (s.crest_age[k] >= 0) continue;
+            i32 x = between(s, 120, 340);
+            if (sw > 600 && (roll(s) & 1u)) x = between(s, 20, 120);
+            s.crest_x[k] = x; s.crest_age[k] = 0;
+            break;
         }
     }
-    for (; at < display_particles; ++at) { s.particles[at].kind = none; hide(frame, node_particle + at); }
+    s.last_crest = crest;
+    for (u32 k = 0; k < display_crests; ++k) {
+        const u32 curl = node_crest + k * 4;
+        if (s.crest_age[k] < 0) { for (u32 j = 0; j < 4; ++j) hide(frame, curl + j); continue; }
+        s.crest_age[k] += dt;
+        const i32 t = s.crest_age[k];  // Q10 seconds
+        if (t > 2300) { s.crest_age[k] = -1; for (u32 j = 0; j < 4; ++j) hide(frame, curl + j); continue; }
+        const i32 x = s.crest_x[k] - (t * 22 >> 10);   // rolls in, leftwards
+        const i32 base = 190 * unit - lift * 10;
+        if (t < 1100) {  // the curl grows, then begins to fall
+            const i32 scale = 500 + (t * 700 >> 10) * sw / 1024 + (sw >> 2);
+            const u32 tone = grey + 2 + static_cast<u32>(sw >> 9);
+            place(frame, curl, x * unit, base, clamp(scale, 128, 2 * unit), tone, fill_and_stroke);
+            for (u32 j = 1; j < 4; ++j) hide(frame, curl + j);
+        } else {         // it breaks: the curl fades, foam spreads and fades
+            const i32 u = t - 1100;  // 0..1200
+            if (u < 400) place(frame, curl, x * unit, base + (u * 4), unit, grey + 1, fill_and_stroke);
+            else hide(frame, curl);
+            const u32 tone = grey + static_cast<u32>(clamp(3 - (u * 3 / 1200), 0, 3));
+            for (i32 j = 0; j < 3; ++j) {
+                const i32 fx = x + 4 + (j - 1) * (4 + (u * 14 >> 10));
+                const i32 fy = base + (3 + j % 2 * 2) * unit - (u * (j == 1 ? 4 : 2) >> 10) * unit;
+                place(frame, curl + 1 + static_cast<u32>(j), fx * unit, fy, unit, tone, fill_and_stroke);
+            }
+        }
+    }
+
+    // The campfire: three teardrop flames that flicker and grow with Fire.
+    const i32 f = fire * a >> 10;
+    s.flame_time -= dt;
+    if (s.flame_time <= 0) {
+        for (u32 k = 0; k < display_flames; ++k) s.flame_target[k] = between(s, -1024, 1024);
+        s.flame_time = between(s, 70, 160);
+    }
+    for (u32 k = 0; k < display_flames; ++k) s.flame[k] += (s.flame_target[k] - s.flame[k]) * dt >> 6;
+    if (f < 24) {
+        hide(frame, node_hearth);
+        for (u32 k = 0; k < display_flames; ++k) hide(frame, node_flame + k);
+    } else {
+        place(frame, node_hearth, 0, 0, unit, grey + 2, fill_and_stroke);
+        static const i32 xs[display_flames] = {392, 404, 416}, size[display_flames] = {640, 1024, 700};
+        for (u32 k = 0; k < display_flames; ++k) {
+            const i32 flicker = calm ? 1024 : 860 + (s.flame[k] * 220 >> 10);
+            const i32 scale = clamp((size[k] * flicker >> 10) * (300 + (f * 724 >> 10)) >> 10, 128, 2 * unit);
+            const u32 tone = (k == 1 ? grey + 3 : grey + 2) + static_cast<u32>(f >> 9);
+            place(frame, node_flame + k, xs[k] * unit, 180 * unit, scale, tone, fill_and_stroke);
+        }
+    }
+    // Smoke: soft wisps rise from the fire, widen, sway, drift downwind and fade.
+    s.ember_wait -= dt;
+    if (f >= 24 && s.ember_wait <= 0 && !calm) {
+        for (u32 i = 0; i < display_embers; ++i) {
+            Ember& e = s.embers[i];
+            if (e.life > 0) continue;
+            e.x = static_cast<opxy::i16>(between(s, 398, 410) * 8);
+            e.y = static_cast<opxy::i16>(166 * 8);
+            e.life = 1023;
+            e.drift = static_cast<opxy::i16>(between(s, 0, 3599));  // sway phase, tenths of a degree
+            break;
+        }
+        s.ember_wait = 640 - (f * 300 >> 10) + between(s, 0, 160);
+    }
+    for (u32 i = 0; i < display_embers; ++i) {
+        Ember& e = s.embers[i];
+        if (e.life <= 0) { hide(frame, node_ember + i); continue; }
+        const i32 age = 1023 - e.life;  // 0 at the fire .. 1023 gone
+        e.drift = static_cast<opxy::i16>((e.drift + (dt * 900 >> 10)) % 3600);
+        const i32 sway = sine(e.drift) * (2 + (age >> 7)) >> 10;  // px, wider as it rises
+        i32 x = e.x + ((3 + (blow * 40 >> 10)) * 8 * dt >> 10);
+        i32 y = e.y - ((16 - (age >> 7)) * 8 * dt >> 10);
+        const i32 life = e.life - (dt * 470 >> 10);
+        e.x = static_cast<opxy::i16>(clamp(x, -60 * 8, 630 * 8));
+        e.y = static_cast<opxy::i16>(clamp(y, -60 * 8, 310 * 8));
+        e.life = static_cast<opxy::i16>(life < 0 ? 0 : life);
+        if (e.life <= 0 || e.y < 122 * 8) { e.life = 0; hide(frame, node_ember + i); continue; }
+        const u32 tone = grey + static_cast<u32>(clamp(e.life * 2 >> 10, 0, 1));  // dim grey, fading
+        const i32 scale = 600 + (age * 1100 >> 10);                               // 0.6 .. 1.7
+        place(frame, node_ember + i, ((e.x * unit) >> 3) + sway * unit, (e.y * unit) >> 3, scale, tone, fill_and_stroke);
+        turn(frame, node_ember + i, rotation(wrap((sine(e.drift) * 150 >> 10) + (blow >> 3), 3600)));
+    }
+
+    // Rain: hairline streaks, slanted by the wind.
+    const u32 drops = static_cast<u32>((rain * a >> 10) * static_cast<i32>(display_drops) >> 10);
+    const i32 slant = 60 + (blow * 220 >> 10);  // tenths of a degree, clockwise
+    for (u32 i = 0; i < display_drops; ++i) {
+        Drop& d = s.drops[i];
+        if (i >= drops) { d.y = -1; hide(frame, node_drop + i); continue; }
+        if (d.y < 0) { d.x = static_cast<opxy::i16>(between(s, 0, 520) * 8); d.y = static_cast<opxy::i16>(between(s, 44, 196) * 8); }
+        i32 x = d.x, y = d.y;
+        if (!calm) {
+            y += (170 + rain / 8) * 8 * dt >> 10;
+            x -= (20 + (blow * 80 >> 10)) * 8 * dt >> 10;
+        }
+        if (y > 200 * 8) { y = between(s, 40, 48) * 8; x = between(s, 0, 540) * 8; }
+        d.x = static_cast<opxy::i16>(clamp(x, -60 * 8, 630 * 8));
+        d.y = static_cast<opxy::i16>(y);
+        place(frame, node_drop + i, (d.x * unit) >> 3, (d.y * unit) >> 3, unit, grey + static_cast<u32>(rain >> 9), fill_and_stroke);
+        turn(frame, node_drop + i, rotation(slant));
+    }
 }
 }

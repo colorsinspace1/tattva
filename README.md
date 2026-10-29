@@ -15,8 +15,9 @@ tuned to those notes. Everything is synthesised in code: no samples.
   you hold, sometimes an octave up, and a tube struck again keeps ringing.
 - **Release:** everything rings out. Set a long amp release on the OP–XY for
   natural tails.
-- **Chords:** one set of weather plays for the whole chord; the newest note
-  carries it, crossfading from the previous one.
+- **Chords and fast playing:** one continuous weather plays for the whole
+  track. New notes carry it on instead of restarting it; it fades out only
+  after you stop playing.
 
 ## Controls
 
@@ -27,13 +28,16 @@ Press any encoder to switch pages.
 | **Gust**: wind strength; how hard the chimes swing and are struck | **Type**: chime / bell / glass |
 | **Rain**: drizzle to downpour; drops tap the chimes | **Catch**: how readily the elements set off the chimes |
 | **Surf**: distant waves to close crashes | **Ring**: short ping to long natural decay |
-| **Fire**: crackle, hiss and dust; pops clink the chimes | **Chimes**: chime volume |
+| **Fire**: a campfire's crackles and pops; pops clink the chimes | **Chimes**: chime volume |
 
-All eight can be LFO destinations. Presets: Rain Chimes, Gale, Shore Bells,
-Hearth Glass, Monsoon.
+All eight can be LFO destinations. The builder's preview has five sounds to
+audition: Rain Chimes, Gale, Shore Bells, Hearth Glass, Monsoon.
 
-The screen shows the chimes as pendulums swinging in the wind, flashing when
-struck and fading as they ring, in front of rain, surf and fire.
+The screen is a night shore drawn in hairlines: wind chimes hang from a
+branch and swing with the wind, lighting up when struck and fading as they
+ring. Rain falls past a crescent moon, the sea is nearly still until Surf
+brings in swells and breaking crests, and a small campfire burns under the
+moon with smoke curling up.
 
 ## Build
 
@@ -50,11 +54,16 @@ Firmware is always built from your own OP–XY's OS; no OS is distributed here.
 ## Notes
 
 - Output is mono, as for every Open-XY synth: use the OP–XY's effects for space.
-- CPU use on the device has not been formally measured. The SDK's host estimate
-  is above its 15,000-instruction aim at the busiest settings; if you hear
-  dropouts with several voices, lower Ring or Catch.
+- If you hear dropouts with many voices at busy settings, lower Ring or Catch.
 - Unofficial and experimental, like all Open-XY machines. Not affiliated with
   or endorsed by Teenage Engineering.
+
+## Changes
+
+- **v1.0.1:** new screen; weather no longer cuts out when playing fast; new
+  gust (pitch follows the gust, faint whistle) and fire (crackles and pops, no
+  hiss); a gentle high-pass takes the boom out of the elements.
+- **v1.0.0:** first release.
 
 ## Licence
 

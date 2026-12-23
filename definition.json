@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "tattva",
   "name": "Tattva",
   "parameters": [
@@ -12,7 +12,9 @@
         "minimum": 0,
         "maximum": 1
       },
-      "display": "percent"
+      "slot": 0,
+      "unit": "none",
+      "caption": "stock00to99"
     },
     {
       "id": "rain",
@@ -23,7 +25,9 @@
         "minimum": 0,
         "maximum": 1
       },
-      "display": "percent"
+      "slot": 1,
+      "unit": "none",
+      "caption": "stock00to99"
     },
     {
       "id": "surf",
@@ -34,7 +38,9 @@
         "minimum": 0,
         "maximum": 1
       },
-      "display": "percent"
+      "slot": 2,
+      "unit": "none",
+      "caption": "stock00to99"
     },
     {
       "id": "fire",
@@ -45,7 +51,9 @@
         "minimum": 0,
         "maximum": 1
       },
-      "display": "percent"
+      "slot": 3,
+      "unit": "none",
+      "caption": "stock00to99"
     },
     {
       "id": "type",
@@ -55,12 +63,23 @@
       "mapping": {
         "kind": "enum",
         "labels": [
-          "chime",
-          "bell",
-          "glass"
+          {
+            "id": "chime",
+            "label": "chime"
+          },
+          {
+            "id": "bell",
+            "label": "bell"
+          },
+          {
+            "id": "glass",
+            "label": "glass"
+          }
         ]
       },
-      "display": "enum"
+      "slot": 4,
+      "unit": "none",
+      "caption": "enumLabel"
     },
     {
       "id": "catch",
@@ -72,7 +91,9 @@
         "minimum": 0,
         "maximum": 1
       },
-      "display": "percent"
+      "slot": 5,
+      "unit": "none",
+      "caption": "stock00to99"
     },
     {
       "id": "ring",
@@ -84,7 +105,9 @@
         "minimum": 0,
         "maximum": 1
       },
-      "display": "percent"
+      "slot": 6,
+      "unit": "none",
+      "caption": "stock00to99"
     },
     {
       "id": "chimes",
@@ -96,7 +119,9 @@
         "minimum": 0,
         "maximum": 1
       },
-      "display": "percent"
+      "slot": 7,
+      "unit": "none",
+      "caption": "stock00to99"
     }
   ],
   "presets": {
@@ -167,5 +192,54 @@
       "palette": 16
     }
   },
-  "press": "page"
+  "press": "page",
+  "savedOrder": {
+    "parameters": [
+      [
+        "wind",
+        false,
+        []
+      ],
+      [
+        "rain",
+        false,
+        []
+      ],
+      [
+        "surf",
+        false,
+        []
+      ],
+      [
+        "fire",
+        false,
+        []
+      ],
+      [
+        "type",
+        false,
+        [
+          "chime",
+          "bell",
+          "glass"
+        ]
+      ],
+      [
+        "catch",
+        false,
+        []
+      ],
+      [
+        "ring",
+        false,
+        []
+      ],
+      [
+        "chimes",
+        false,
+        []
+      ]
+    ],
+    "shift": []
+  }
 }

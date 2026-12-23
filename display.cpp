@@ -55,26 +55,26 @@ inline void display_reset(DisplayState& s) {
     for (u32 i = 0; i < display_embers; ++i) s.embers[i].life = 0;
 }
 
-inline void display(DisplayState& s, const Input& input, Frame& frame) {
+inline void display(DisplayState& s, const opxy::SynthScreenInput& input, Frame& frame) {
     // Header: levels as amounts, the chime type by name.
     const char* const titles[8] = {"Gust", "Rain", "Surf", "Fire", "Type", "Catch", "Ring", "Chimes"};
     char values[8][header_capacity];
-    for (u32 i = 0; i < 8; ++i) header_amount(values[i], header_capacity, input.slots[i]);
+    for (u32 i = 0; i < 8; ++i) header_amount(values[i], header_capacity, input.slots()[i]);
     {
         static const char* const types[3] = {"chime", "bell", "glass"};
-        u32 t = (input.slots[4] <= 0 ? 0u : static_cast<u32>(input.slots[4]) >> 16) * 3u >> 15;
+        u32 t = (input.slots()[4] <= 0 ? 0u : static_cast<u32>(input.slots()[4]) >> 16) * 3u >> 15;
         copy(values[4], header_capacity, types[t > 2u ? 2u : t]);
     }
     page_header(s.header, input, frame, titles, values, node_header);
 
-    const i32 dt = clamp(input.elapsed, 0, 102);  // Q10 seconds, at most 0.1 s per frame
-    const bool calm = input.reduced_motion != 0;
-    const i32 wind = level(input.slots[0]), rain = level(input.slots[1]);
-    const i32 surf = level(input.slots[2]), fire = level(input.slots[3]);
-    const i32 catch_ = level(input.slots[5]), ring = level(input.slots[6]);
+    const i32 dt = clamp(input.elapsed(), 0, 102);  // Q10 seconds, at most 0.1 s per frame
+    const bool calm = input.reducedMotion() != 0;
+    const i32 wind = level(input.slots()[0]), rain = level(input.slots()[1]);
+    const i32 surf = level(input.slots()[2]), fire = level(input.slots()[3]);
+    const i32 catch_ = level(input.slots()[5]), ring = level(input.slots()[6]);
 
     // Weather is shown while notes sound: in over 0.8 s, out over ~1.5 s.
-    const bool held = input.held_notes > 0 && input.held_notes <= 128;
+    const bool held = input.heldNotes().valueOr(opxy::draw::notes_unavailable) > 0 && input.heldNotes().valueOr(opxy::draw::notes_unavailable) <= 128;
     s.activity = clamp(s.activity + (held ? dt * 1280 >> 10 : -(dt * 680 >> 10)), 0, 1024);
     const i32 a = s.activity;
 
@@ -92,8 +92,8 @@ inline void display(DisplayState& s, const Input& input, Frame& frame) {
     const i32 crest = (unit - sine(static_cast<i32>(s.wave) + 900)) >> 1;  // 0..1024
 
     // Strikes: a new note always rings; the elements ring more with CATCH.
-    if (input.note_serial != s.note_serial) {
-        s.note_serial = input.note_serial;
+    if (input.noteSerial() != s.note_serial) {
+        s.note_serial = input.noteSerial();
         s.flash[(roll(s) >> 8) % display_chimes] = 1024;
     }
     if (a > 0) {
@@ -132,13 +132,13 @@ inline void display(DisplayState& s, const Input& input, Frame& frame) {
     }
 
     // Crossbar and chimes, hanging from the branch.
-    place(frame, node_bar, 0, 0, unit, 15, fill_and_stroke);
+    place(frame, node_bar, 0, 0, unit, 15, opxy::draw::Paint::fill_and_stroke);
     const i32 fade_rate = 900 - (ring * 3 >> 2);  // Q10 per second: RING keeps the glow longer
     for (u32 k = 0; k < display_chimes; ++k) {
         s.flash[k] = clamp(s.flash[k] - (fade_rate * dt >> 10), 0, 1024);
         const u32 glow = glow_first + static_cast<u32>(s.flash[k] * (glow_steps - 1) >> 10);
         const i32 tenths = calm ? 0 : clamp(s.angle[k] >> 8, -300, 300);
-        place(frame, node_chime + k, (160 + static_cast<i32>(k) * 12) * unit, 78 * unit, unit, glow, fill_and_stroke);
+        place(frame, node_chime + k, (160 + static_cast<i32>(k) * 12) * unit, 78 * unit, unit, glow, opxy::draw::Paint::fill_and_stroke);
         turn(frame, node_chime + k, rotation(tenths < 0 ? tenths + 3600 : tenths));
     }
 
@@ -148,10 +148,10 @@ inline void display(DisplayState& s, const Input& input, Frame& frame) {
     if (!calm) s.sea += (40 + sw * 3) * dt >> 4;  // Q10 px
     const i32 lift = sw * crest >> 10;             // 0..1024
     place(frame, node_sea, -wrap(s.sea >> 11, 48) * unit, (199 * unit) - (lift * 3), unit,
-          sw < 40 ? grey : grey + 1, fill_and_stroke);
+          sw < 40 ? grey : grey + 1, opxy::draw::Paint::fill_and_stroke);
     if (sw < 40) hide(frame, node_sea + 1);
     else place(frame, node_sea + 1, -wrap(s.sea >> 10, 64) * unit, (190 * unit) - (lift * 10), unit,
-               grey + 1 + static_cast<u32>(sw * 3 >> 10), fill_and_stroke);
+               grey + 1 + static_cast<u32>(sw * 3 >> 10), opxy::draw::Paint::fill_and_stroke);
     // A crest starts at the top of each swell, and more often in heavy surf.
     if (sw >= 160 && !calm && crest > 900 && s.last_crest <= 900) {
         for (u32 k = 0; k < display_crests; ++k) {
@@ -174,17 +174,17 @@ inline void display(DisplayState& s, const Input& input, Frame& frame) {
         if (t < 1100) {  // the curl grows, then begins to fall
             const i32 scale = 500 + (t * 700 >> 10) * sw / 1024 + (sw >> 2);
             const u32 tone = grey + 2 + static_cast<u32>(sw >> 9);
-            place(frame, curl, x * unit, base, clamp(scale, 128, 2 * unit), tone, fill_and_stroke);
+            place(frame, curl, x * unit, base, clamp(scale, 128, 2 * unit), tone, opxy::draw::Paint::fill_and_stroke);
             for (u32 j = 1; j < 4; ++j) hide(frame, curl + j);
         } else {         // it breaks: the curl fades, foam spreads and fades
             const i32 u = t - 1100;  // 0..1200
-            if (u < 400) place(frame, curl, x * unit, base + (u * 4), unit, grey + 1, fill_and_stroke);
+            if (u < 400) place(frame, curl, x * unit, base + (u * 4), unit, grey + 1, opxy::draw::Paint::fill_and_stroke);
             else hide(frame, curl);
             const u32 tone = grey + static_cast<u32>(clamp(3 - (u * 3 / 1200), 0, 3));
             for (i32 j = 0; j < 3; ++j) {
                 const i32 fx = x + 4 + (j - 1) * (4 + (u * 14 >> 10));
                 const i32 fy = base + (3 + j % 2 * 2) * unit - (u * (j == 1 ? 4 : 2) >> 10) * unit;
-                place(frame, curl + 1 + static_cast<u32>(j), fx * unit, fy, unit, tone, fill_and_stroke);
+                place(frame, curl + 1 + static_cast<u32>(j), fx * unit, fy, unit, tone, opxy::draw::Paint::fill_and_stroke);
             }
         }
     }
@@ -201,13 +201,13 @@ inline void display(DisplayState& s, const Input& input, Frame& frame) {
         hide(frame, node_hearth);
         for (u32 k = 0; k < display_flames; ++k) hide(frame, node_flame + k);
     } else {
-        place(frame, node_hearth, 0, 0, unit, grey + 2, fill_and_stroke);
+        place(frame, node_hearth, 0, 0, unit, grey + 2, opxy::draw::Paint::fill_and_stroke);
         static const i32 xs[display_flames] = {392, 404, 416}, size[display_flames] = {640, 1024, 700};
         for (u32 k = 0; k < display_flames; ++k) {
             const i32 flicker = calm ? 1024 : 860 + (s.flame[k] * 220 >> 10);
             const i32 scale = clamp((size[k] * flicker >> 10) * (300 + (f * 724 >> 10)) >> 10, 128, 2 * unit);
             const u32 tone = (k == 1 ? grey + 3 : grey + 2) + static_cast<u32>(f >> 9);
-            place(frame, node_flame + k, xs[k] * unit, 180 * unit, scale, tone, fill_and_stroke);
+            place(frame, node_flame + k, xs[k] * unit, 180 * unit, scale, tone, opxy::draw::Paint::fill_and_stroke);
         }
     }
     // Smoke: soft wisps rise from the fire, widen, sway, drift downwind and fade.
@@ -239,7 +239,7 @@ inline void display(DisplayState& s, const Input& input, Frame& frame) {
         if (e.life <= 0 || e.y < 122 * 8) { e.life = 0; hide(frame, node_ember + i); continue; }
         const u32 tone = grey + static_cast<u32>(clamp(e.life * 2 >> 10, 0, 1));  // dim grey, fading
         const i32 scale = 600 + (age * 1100 >> 10);                               // 0.6 .. 1.7
-        place(frame, node_ember + i, ((e.x * unit) >> 3) + sway * unit, (e.y * unit) >> 3, scale, tone, fill_and_stroke);
+        place(frame, node_ember + i, ((e.x * unit) >> 3) + sway * unit, (e.y * unit) >> 3, scale, tone, opxy::draw::Paint::fill_and_stroke);
         turn(frame, node_ember + i, rotation(wrap((sine(e.drift) * 150 >> 10) + (blow >> 3), 3600)));
     }
 
@@ -258,7 +258,7 @@ inline void display(DisplayState& s, const Input& input, Frame& frame) {
         if (y > 200 * 8) { y = between(s, 40, 48) * 8; x = between(s, 0, 540) * 8; }
         d.x = static_cast<opxy::i16>(clamp(x, -60 * 8, 630 * 8));
         d.y = static_cast<opxy::i16>(y);
-        place(frame, node_drop + i, (d.x * unit) >> 3, (d.y * unit) >> 3, unit, grey + static_cast<u32>(rain >> 9), fill_and_stroke);
+        place(frame, node_drop + i, (d.x * unit) >> 3, (d.y * unit) >> 3, unit, grey + static_cast<u32>(rain >> 9), opxy::draw::Paint::fill_and_stroke);
         turn(frame, node_drop + i, rotation(slant));
     }
 }

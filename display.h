@@ -1,5 +1,5 @@
 #pragma once
-#include <opxy/page_header.hpp>
+#include <opxy/ui/PageHeader.hpp>
 
 namespace tattva {
 const opxy::u32 display_chimes = 6, display_drops = 48, display_embers = 18, display_flames = 3, display_crests = 2;

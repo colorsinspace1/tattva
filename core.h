@@ -1,5 +1,5 @@
 #pragma once
-#include <opxy/audio.hpp>
+#include <opxy/hardware/AudioFormat.hpp>
 
 namespace tattva {
 const opxy::u32 chime_slots = 3;   // chimes ringing at once per voice

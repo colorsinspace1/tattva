@@ -1,6 +1,6 @@
 // Generated quarter-wave sine table: sin(i/1024 * pi/2) in Q16.
 #pragma once
-#include <opxy/types.hpp>
+#include <opxy/core/Types.hpp>
 namespace tattva {
 const opxy::u16 quarter_sine[1025] = {
     0, 101, 201, 302, 402, 503, 603, 704, 804, 905, 1005, 1106, 1206, 1307, 1407, 1508,

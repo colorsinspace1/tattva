@@ -1,6 +1,6 @@
 #include "core.h"
 #include "sine_table.h"
-#include <opxy/q31.hpp>
+#include <opxy/math/Q31.hpp>
 
 // Tattva: four elements (wind, rain, surf, fire) whose movement sets off
 // chimes tuned to the notes you hold. Controls:
